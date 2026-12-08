@@ -239,6 +239,9 @@ button.msg{font-family:inherit}
 .tabs{position:absolute;left:0;right:0;bottom:0;height:78px;display:grid;grid-template-columns:repeat(5,1fr);padding:0 14px 8px;z-index:8}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:calc(11px * var(--fsz,1));color:rgba(38,48,42,.5);position:relative;font-weight:500}
 .tab .ic{opacity:.5}
+/* 상황 만들기의 보낼 곳: 혼자 체험이면 아이패드만, 둘이서 체험이면 아이패드·아이폰·둘 다 */
+body[data-exp="solo"] #tgt > button[data-t="peer"],body[data-exp="solo"] #tgt > button[data-t="both"]{display:none !important}
+body[data-exp="duo"] #tgt > button[data-t]{display:inline-block !important}
 .dot.blinkdot{animation:dotbl 1s ease-in-out infinite}
 @keyframes dotbl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.82)}}
 .tab.on{color:var(--ink);font-weight:700}.tab.on .ic{opacity:1}
@@ -2603,10 +2606,10 @@ const Intro = (()=>{
       <div class="ivif">${mode?`<button class="ivskip" data-in="close">${last?'':'건너뛰기'}</button>`:''}<span class="ivdots">${(mode?pages:[P0,0,0,0]).map((_,n)=>`<span class="${n===i?'on':''}"></span>`).join('')}</span>${i?`<button data-in="prev">이전</button>`:''}${i?`<button class="ivgo" data-in="${last?'close':'next'}">${last?'체험 시작하기':'다음'}</button>`:''}</div></div>`;
   }
   el.addEventListener('click', e=>{ const b=e.target.closest('[data-in]'); if(!b) return; const k=b.dataset.in;
-    if(k==='solo'||k==='duo'){ mode=k; EXP_MODE=k; i=1; if(k==='solo' && typeof Target!=='undefined') Target.set('self'); }
+    if(k==='solo'||k==='duo'){ mode=k; EXP_MODE=k; document.body.dataset.exp=k; i=1; if(k==='solo' && typeof Target!=='undefined') Target.set('self'); }
     else if(k==='next') i=Math.min(i+1,seq().length-1); else if(k==='prev'){ i=Math.max(i-1,0); if(i===0) mode=null; } else return close();
     paint(); });
-  function open(){ i=0; mode=null; EXP_MODE=null; paint(); el.hidden=false; }
+  function open(){ i=0; mode=null; EXP_MODE=null; document.body.dataset.exp=''; paint(); el.hidden=false; }
   function close(){ el.hidden=true; el.innerHTML=''; }
   document.getElementById('introBtn').addEventListener('click', open);
   return {open, close};
