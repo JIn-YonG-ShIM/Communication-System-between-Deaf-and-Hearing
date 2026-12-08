@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "css": [
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > p.ivcta",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > div.ivpick > button[data-in=\"solo\"]",
+   "p": {
+    "font-weight": "600"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > div.ivpick > button[data-in=\"duo\"]",
+   "p": {
+    "font-weight": "600"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > div.ivpick > button[data-in=\"duo\"] > b",
+   "p": {
+    "font-weight": "600"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > div.ivpick > button[data-in=\"solo\"] > b",
+   "p": {
+    "font-weight": "600"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > h3",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(1) > span > b:nth-of-type(1)",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(1) > span > b:nth-of-type(2)",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(1) > span > b:nth-of-type(3)",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(2) > span > b",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(3) > span > b",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > ol > li:nth-of-type(4) > span > b",
+   "p": {
+    "font-weight": "700"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#intro > div.ivic > div.ivib > div:nth-of-type(2) > p.ivnote",
+   "p": {
+    "display": "none"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#tgt > button[data-t=\"peer\"]",
+   "p": {
+    "display": "none"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "#tgt > button[data-t=\"both\"]",
+   "p": {
+    "display": "none"
+   }
+  },
+  {
+   "scope": "",
+   "sel": "div.wrap > aside.side > div.sidecols > section.box:nth-of-type(1)",
+   "p": {
+    "display": "none"
+   }
+  }
+ ],
+ "text": [
+  {
+   "scope": "",
+   "from": "아이패드와 앞의 아이폰, 클립으로 직접 체험해보세요.",
+   "to": "아이패드와 아이폰, 클립으로 직접 체험해보세요."
+  },
+  {
+   "scope": "",
+   "from": "소리 대신 빛으로 부르는 카페",
+   "to": "소리 대신 빛으로 소통하는 카페"
+  },
+  {
+   "scope": "",
+   "from": "에 불이 켜지고, 자세한 내용은",
+   "to": "에 불이 켜지고, \n자세한 내용은"
+  },
+  {
+   "scope": "",
+   "from": "에 남아요.",
+   "to": "에 나타나요."
+  },
+  {
+   "scope": "",
+   "from": "를 누르면 바로 CS 화면이에요.",
+   "to": "를 누르면 바로 메인 화면이에요."
+  },
+  {
+   "scope": "",
+   "from": "모자 그림과 실제 클립",
+   "to": "클립"
+  },
+  {
+   "scope": "",
+   "from": "에 어떤 빛이 켜지는지 보세요.",
+   "to": "에 어떤 빛이 켜지는지 보고 화면 내용을 확인해보세요."
+  },
+  {
+   "scope": "",
+   "from": "혼자일 때는 아이폰을 쓰지 않아도 돼요.",
+   "to": "혼자일 때는 아이패드에 나와있는 내용만 보면 돼요."
+  },
+  {
+   "scope": "",
+   "from": "아이패드 (CS)",
+   "to": "아이패드 (CS 역할)"
+  }
+ ],
+ "add": []
+}
