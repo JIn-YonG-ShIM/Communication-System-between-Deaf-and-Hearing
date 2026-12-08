@@ -67,7 +67,8 @@ dialog ol{padding-left:20px}
   <span class="sp"></span>
   <button class="btn" id="undo" title="되돌리기">↶</button><button class="btn" id="redo" title="다시 하기">↷</button>
   <button class="btn" id="imp">불러오기</button>
-  <button class="btn prim" id="exp">저장 파일 받기</button>
+  <button class="btn" id="exp">저장 파일 받기</button>
+  <button class="btn prim" id="pub" title="바꾼 내용을 실제 아이패드·아이폰 앱에 올려요">앱에 바로 반영</button>
   <input type="file" id="impF" accept=".json,application/json" hidden>
 </div>
 <div class="main">
@@ -257,6 +258,29 @@ $('#redo').onclick = ()=>{ if(!redo.length) return; undo.push(JSON.stringify(D))
 addEventListener('keydown', e=>{ if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='z' && !/INPUT|TEXTAREA/.test(document.activeElement.nodeName)){ e.preventDefault(); (e.shiftKey ? $('#redo') : $('#undo')).click(); } if(e.key==='Escape') pick(null); });
 $('#exp').onclick = ()=>{ const name = `design-${dev}.json`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], {type:'application/json'})); a.download = name; a.click();
   const dlg = $('#dlg'); dlg.innerHTML = `<h3 style="margin-top:0">${name} 을 받았어요</h3><p>이 파일이 바꾼 내용 전부예요. 실제 ${dev==='cs'?'아이패드':'아이폰'} 앱에 반영하려면 둘 중 하나를 하세요.</p><ol><li><b>Claude 에게 파일을 보내기</b> — 대화창에 올리고 "반영해줘"라고 하면 돼요.</li><li><b>직접 올리기</b> — 깃허브 저장소에서 Add file → Upload files 로 이 파일을 맨 위 폴더에 올리고 Commit. 1~2분 뒤 앱을 완전히 닫았다 열면 바뀌어요.</li></ol><p class="mini">파일 이름은 바꾸지 마세요. 원래 디자인으로 돌아가려면 저장소에서 이 파일을 지우면 돼요.</p><div style="text-align:right"><button class="btn prim" onclick="this.closest('dialog').close()">확인</button></div>`; dlg.showModal(); };
+// ---------- 앱에 바로 반영 (깃허브 저장소에 design-<기기>.json 올리기) ----------
+const REPO = (()=>{ const m = /^([^.]+)\.github\.io$/.exec(location.hostname), r = location.pathname.split('/').filter(Boolean)[0]; return m && r ? {owner:m[1], repo:r} : null; })();
+const TK = 'dz-gh-token';
+const b64 = str => { const u = new TextEncoder().encode(str); let o = ''; for(let i=0;i<u.length;i+=0x8000) o += String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(o); };
+function askToken(msg){ const dlg = $('#dlg'); dlg.innerHTML = `<h3 style="margin-top:0">처음 한 번만: 열쇠 넣기</h3>${msg?`<p style="color:var(--warn)">${esc(msg)}</p>`:''}<p>편집기가 대신 저장소에 올릴 수 있도록, 깃허브에서 "이 저장소만 고칠 수 있는 열쇠(토큰)"를 만들어 붙여 넣어 주세요.</p><ol><li>깃허브 로그인 → 오른쪽 위 프로필 → <b>Settings</b> → 맨 아래 <b>Developer settings</b></li><li><b>Personal access tokens → Fine-grained tokens → Generate new token</b></li><li><b>Repository access</b>: Only select repositories → <b>${REPO?esc(REPO.repo):'앱 저장소'}</b> 하나만 선택</li><li><b>Permissions → Repository permissions → Contents</b>: <b>Read and write</b></li><li>Generate token → 나온 글자(github_pat_…)를 복사해서 아래에 붙여넣기</li></ol><div class="row"><input type="password" id="tkIn" placeholder="github_pat_..." autocomplete="off" style="flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px"></div><p class="mini">열쇠는 이 컴퓨터의 이 브라우저에만 저장돼요. 대화창이나 다른 사람에게는 보내지 마세요.</p><div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="tkNo">취소</button><button class="btn prim" id="tkOk">저장하고 반영</button></div>`; dlg.showModal(); $('#tkNo').onclick = ()=>dlg.close(); $('#tkOk').onclick = ()=>{ const v = $('#tkIn').value.trim(); if(!v) return; localStorage.setItem(TK, v); dlg.close(); publish(); }; }
+function say(title, body){ const dlg = $('#dlg'); dlg.innerHTML = `<h3 style="margin-top:0">${title}</h3>${body}<div style="text-align:right"><button class="btn prim" onclick="this.closest('dialog').close()">확인</button></div>`; if(!dlg.open) dlg.showModal(); }
+async function publish(){
+  if(!REPO){ say('여기서는 바로 반영할 수 없어요', '<p>이 기능은 깃허브 페이지 주소(…github.io)에서 편집기를 열었을 때만 동작해요. 대신 [저장 파일 받기]를 쓸 수 있어요.</p>'); return; }
+  const tk = localStorage.getItem(TK); if(!tk){ askToken(); return; }
+  const name = `design-${dev}.json`, api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${name}`, H = {Authorization:'Bearer '+tk, Accept:'application/vnd.github+json'};
+  const btn = $('#pub'); btn.disabled = true; btn.textContent = '올리는 중…';
+  try{
+    let sha; const g = await fetch(api+'?ref=main&t='+Date.now(), {headers:H, cache:'no-store'});
+    if(g.status===401 || g.status===403){ localStorage.removeItem(TK); askToken('열쇠가 맞지 않거나 권한이 없어요. 새로 만들어 넣어 주세요.'); return; }
+    if(g.ok) sha = (await g.json()).sha; else if(g.status!==404) throw new Error('읽기 실패 '+g.status);
+    const r = await fetch(api, {method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, H), body:JSON.stringify({message:`Design: update ${name} from the editor`, content:b64(JSON.stringify(D, null, 1)), branch:'main', sha})});
+    if(r.status===401 || r.status===403 || r.status===404){ localStorage.removeItem(TK); askToken('이 열쇠로는 저장소에 쓸 수 없어요. Contents 권한이 Read and write 인지 확인해 주세요.'); return; }
+    if(!r.ok) throw new Error('올리기 실패 '+r.status);
+    say('앱에 반영했어요', `<p><b>${dev==='cs'?'아이패드 (CS)':'아이폰 (BAR)'}</b> 앱에 올렸어요.</p><ol><li>1~2분 기다리기 (깃허브가 새 내용을 내보내는 시간)</li><li>기기에서 앱을 <b>완전히 닫았다가</b> 다시 열기</li></ol><p class="mini">바꾼 것 ${D.css.length + D.text.length + D.add.length}개 · 다시 고치고 또 누르면 덮어써요. 원래 디자인으로 돌리려면 [전부 원래대로] 후 다시 반영하세요.</p>`);
+  }catch(e){ say('올리지 못했어요', `<p>${esc(e.message||String(e))}</p><p>인터넷 연결을 확인하고 다시 눌러 보세요. 계속 안 되면 [저장 파일 받기]로 받은 파일을 보내 주세요.</p>`); }
+  finally{ btn.disabled = false; btn.textContent = '앱에 바로 반영'; }
+}
+$('#pub').onclick = publish;
 $('#imp').onclick = ()=>$('#impF').click();
 $('#impF').onchange = e=>{ const f = e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = ()=>{ try{ const j = JSON.parse(rd.result); if(!j || !Array.isArray(j.css)) throw 0; snap(); D = Object.assign({v:1,css:[],text:[],add:[]}, j); commit(); pick(null); hint('불러왔어요.'); }catch(x){ hint('이 파일은 디자인 저장 파일이 아니에요.'); } }; rd.readAsText(f); e.target.value=''; };
 
